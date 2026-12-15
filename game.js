@@ -2,21 +2,21 @@
 const $=id=>document.getElementById(id), b=$('board'),ctx=b.getContext('2d'), D={up:[0,-1],right:[1,0],down:[0,1],left:[-1,0]};
 const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
-const LIMIT=90_000, SIZE=25;
+const LIMIT=90_000, SIZE=51;
 const mobile=matchMedia('(max-width: 599px)');
-let best=read('brucie-sprint-best',null), timedOut=false,mute=read('fluffy-mute',false),maze,pos,steps,dir,elapsed,started,paused,won,overview,frame=0,wonAt=0,ac;
+let best=read('brucie-51-sprint-best',null), timedOut=false,mute=read('fluffy-mute',false),maze,pos,steps,dir,elapsed,started,paused,won,overview,frame=0,wonAt=0,ac;
 const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const fmt=v=>[Math.floor(v/60000),Math.floor(v/1000)%60].map(x=>String(x).padStart(2,'0')).join(':');
 const time=()=>elapsed+(started===null?0:performance.now()-started);
 const remaining=()=>Math.max(0,LIMIT-time());
-function challenge(){let m;for(let i=0;i<80;i++){m=Maze.generate(SIZE);if(m.distance>=100&&m.distance<=135)return m}return m}
+function challenge(){return Maze.generate(SIZE,Math.random,true)}
 function state(){ const left=remaining();$('time').textContent=fmt(Math.ceil(left/1000)*1000);$('time').classList.toggle('urgent',left<=15000);$('steps').textContent=steps;$('best').textContent=best!=null?fmt(best):'—';$('mute').textContent=mute?'Sound off':'Sound on';$('mute').setAttribute('aria-pressed',mute);$('map').setAttribute('aria-pressed',overview);$('map').textContent=overview?'Follow Cowboy Haim':'Full map';$('pause').textContent=paused?'Resume':'Pause';$('pause').disabled=won||timedOut }
 function reset(fresh){if(fresh)maze=challenge();pos=maze.start;steps=0;dir='down';elapsed=0;started=null;paused=won=timedOut=false;overview=!mobile.matches;$('overlay').hidden=true;$('trail').textContent='90 seconds. The clock starts on your first move.';state();draw()}
 function sound(kind){if(mute)return;try{ac??=new (window.AudioContext||window.webkitAudioContext)();ac.resume().catch(()=>{});const events=kind==='win'?[[0,135,.09,'sawtooth'],[.14,175,.09,'sawtooth'],[.29,262,.14,'triangle'],[.44,392,.15,'triangle'],[.59,523,.32,'triangle']]:kind==='on'?[[0,440,.12,'triangle']]:[[0,108,.045,'triangle']];events.forEach(([off,hz,dur,type])=>{const t=ac.currentTime+off,o=ac.createOscillator(),v=ac.createGain();o.type=type;o.frequency.setValueAtTime(hz,t);if(type==='sawtooth')o.frequency.exponentialRampToValueAtTime(hz*.57,t+dur);v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(kind==='move'?.025:.085,t+.008);v.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(v);v.connect(ac.destination);o.start(t);o.stop(t+dur+.01)})}catch{}}
 function expire(){ if(!won&&!timedOut&&!paused&&started!==null&&remaining()===0){elapsed=LIMIT;started=null;timedOut=true;stop();$('trail').textContent='Brucie has officially lost patience.';show('TIME’S UP, COWBOY.','Brucie is questioning your navigation skills.','Try again');state();return true}return false }
 function pause(){if(expire()||won||timedOut)return;paused=!paused;if(paused){elapsed=time();started=null;show('HOLD YOUR HORSES.','Brucie can wait a little longer.','Resume')}else{if(steps)started=performance.now();$('overlay').hidden=true}state()}
 function show(title,body,label){$('headline').textContent=title;$('outcome').textContent=body;$('continue').textContent=label;$('overlay').hidden=false;$('continue').focus()}
-function move(d){if(expire()||paused||won||timedOut)return;dir=d;let [dx,dy]=D[d],p=pos+dy*maze.n+dx;if(maze.a[p]!==0){draw();return}if(started===null)started=performance.now();pos=p;steps++;sound('move');if(pos===maze.end){elapsed=time();started=null;won=true;wonAt=performance.now();let record=best==null||elapsed<best;if(record){best=elapsed;save('brucie-sprint-best',best)}sound('win');$('trail').textContent='Brucie found his human!';const stamp=wonAt;setTimeout(()=>{if(won&&wonAt===stamp) show('BRUCIE FOUND HIS HUMAN!',fmt(elapsed)+' · '+steps+' steps'+(record?' · New personal best!':''),'Ride again')},reduced?0:1200)}else if(steps%37===0){$('trail').textContent=['Brucie is questioning your navigation skills.','This is why dogs usually lead the way.','The hat is not a compass.'][Math.floor(steps/37)%3]}state();draw()}
+function move(d){if(expire()||paused||won||timedOut)return;dir=d;let [dx,dy]=D[d],p=pos+dy*maze.n+dx;if(maze.a[p]!==0){draw();return}if(started===null)started=performance.now();pos=p;steps++;sound('move');if(pos===maze.end){elapsed=time();started=null;won=true;wonAt=performance.now();let record=best==null||elapsed<best;if(record){best=elapsed;save('brucie-51-sprint-best',best)}sound('win');$('trail').textContent='Brucie found his human!';const stamp=wonAt;setTimeout(()=>{if(won&&wonAt===stamp) show('BRUCIE FOUND HIS HUMAN!',fmt(elapsed)+' · '+steps+' steps'+(record?' · New personal best!':''),'Ride again')},reduced?0:1200)}else if(steps%37===0){$('trail').textContent=['Brucie is questioning your navigation skills.','This is why dogs usually lead the way.','The hat is not a compass.'][Math.floor(steps/37)%3]}state();draw()}
 const block=(col,x,y,w,h)=>{ctx.fillStyle=col;ctx.fillRect(x,y,w,h)};
 function draw(){
  const {n,a,end}=maze;const tiles=overview?n:(mobile.matches?11:19),s=24,dim=tiles*s;if(b.width!==dim)b.width=b.height=dim;
@@ -27,6 +27,10 @@ function draw(){
  if(ex>=ox&&ey>=oy&&ex<ox+tiles&&ey<oy+tiles){if(S)S.drawBrucie(ctx,bx,by,s,reduced?0:frame,won&&!reduced);else{block('#fff1d1',bx+5,by+11,15,8);block('#fff1d1',bx+3,by+7,8,8);block('#2d2528',bx+4,by+9,2,2)}}
  if(!won){if(S)S.drawHamish(ctx,xx,yy,s,dir,reduced?0:steps);else{block('#473134',xx+7,yy+14,10,9);block('#fff3cf',xx+7,yy+10,10,6);block('#de9868',xx+8,yy+4,8,7);block('#854920',xx+4,yy+3,16,3);block('#854920',xx+8,yy,8,3)}}
  if(!overview && tiles<n){block('#38232b',0,0,s*5,13);ctx.font='9px monospace';ctx.fillStyle='#ffdf9a';ctx.fillText('BRUCIE '+(ey<oy?'↑':ey>=oy+tiles?'↓':ex<ox?'←':ex>=ox+tiles?'→':'NEARBY'),4,10)}
+ if(overview){
+  const flag=(x,y,c,icon)=>{const rr=25;ctx.fillStyle='#38232b';ctx.beginPath();ctx.arc(x+s/2,y+s/2,rr,0,Math.PI*2);ctx.fill();ctx.strokeStyle=c;ctx.lineWidth=5;ctx.stroke();ctx.fillStyle=c;ctx.font='bold 28px monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(icon,x+s/2,y+s/2+1);ctx.textAlign='start';ctx.textBaseline='alphabetic'};
+  flag(bx,by,'#fff6ca','B');if(!won)flag(xx,yy,'#ffad6c','H');
+ }
  if(won&&!reduced){let dt=(performance.now()-wonAt)/1000;for(let i=0;i<20;i++){let x=dim/2+Math.sin(i*5)*dt*dim*.47,y=dim*.62-dt*(25+i*5)+Math.cos(i*7)*44;ctx.fillStyle=['#ffcf78','#ff8d84','#fff6ca'][i%3];ctx.font='18px monospace';ctx.fillText(i%2?'♥':'✦',x,y)}}
 }
 $('new').onclick=()=>reset(true);$('restart').onclick=()=>reset(false);$('pause').onclick=pause;$('map').onclick=()=>{overview=!overview;state();draw()};$('mute').onclick=()=>{mute=!mute;save('fluffy-mute',mute);state();if(!mute)sound('on')};$('continue').onclick=()=>{if(won)reset(true);else if(timedOut)reset(false);else pause();b.focus()};
@@ -34,7 +38,7 @@ const keys={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:
 window.addEventListener('keydown',e=>{if(e.target.matches('select')||e.altKey||e.ctrlKey||e.metaKey)return;let d=keys[e.key]||keys[e.key.toLowerCase()];if(d){e.preventDefault();move(d)}else if(e.key==='Escape'&&!e.repeat){pause()}});
 let repeat,hold,pressed;
 const stop=()=>{clearTimeout(hold);clearInterval(repeat);pressed=null};
-document.querySelectorAll('[data-dir]').forEach(el=>{el.addEventListener('pointerdown',e=>{if(e.button!==0)return;stop();pressed=el;el.setPointerCapture(e.pointerId);move(el.dataset.dir);hold=setTimeout(()=>repeat=setInterval(()=>move(el.dataset.dir),110),240)});el.addEventListener('pointerup',stop);el.addEventListener('pointercancel',stop);el.addEventListener('lostpointercapture',stop);el.addEventListener('click',e=>{if(e.detail===0)move(el.dataset.dir)})});
+document.querySelectorAll('[data-dir]').forEach(el=>{el.addEventListener('pointerdown',e=>{if(e.button!==0)return;stop();pressed=el;el.setPointerCapture(e.pointerId);move(el.dataset.dir);hold=setTimeout(()=>{move(el.dataset.dir);repeat=setInterval(()=>move(el.dataset.dir),75)},155)});el.addEventListener('pointerup',stop);el.addEventListener('pointercancel',stop);el.addEventListener('lostpointercapture',stop);el.addEventListener('click',e=>{if(e.detail===0)move(el.dataset.dir)})});
 window.addEventListener('blur',stop);
 let swipe;
 b.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;swipe=[e.clientX,e.clientY];b.setPointerCapture(e.pointerId)});
