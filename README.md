@@ -1,0 +1,18 @@
+# The Good, the Bad & the Fluffy
+One cowboy. One dog. Absolutely no sense of direction.
+
+Guide Hamish through a randomly generated Western maze to find Brucie.
+Play with arrows, WASD, touchscreen swipes, or the direction pad (hold to repeat).
+The timer starts on your first successful move. Restart retries the same board;
+New maze creates a different board. Use Full map to orient yourself on larger trails.
+Personal bests (per difficulty) and mute preferences are stored on your device.
+
+## Run locally
+Open `index.html`, or run `python3 -m http.server 8000`.
+No dependencies, accounts, or network services are required to play.
+
+`maze.js` contains the depth-first maze generator and goal selection.
+`game.js` handles movement, Canvas rendering, controls, and synthesized sound.
+`sprites.js` draws original pixel-art sprites from visual references.
+
+Unofficial fan game. Not affiliated with Hamish Linklater.
