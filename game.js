@@ -28,8 +28,23 @@ function draw(){
  if(!won){if(S)S.drawHamish(ctx,xx,yy,s,dir,reduced?0:steps);else{block('#473134',xx+7,yy+14,10,9);block('#fff3cf',xx+7,yy+10,10,6);block('#de9868',xx+8,yy+4,8,7);block('#854920',xx+4,yy+3,16,3);block('#854920',xx+8,yy,8,3)}}
  if(!overview && tiles<n){block('#38232b',0,0,s*5,13);ctx.font='9px monospace';ctx.fillStyle='#ffdf9a';ctx.fillText('BRUCIE '+(ey<oy?'↑':ey>=oy+tiles?'↓':ex<ox?'←':ex>=ox+tiles?'→':'NEARBY'),4,10)}
  if(overview){
-  const flag=(x,y,c,icon)=>{const rr=25;ctx.fillStyle='#38232b';ctx.beginPath();ctx.arc(x+s/2,y+s/2,rr,0,Math.PI*2);ctx.fill();ctx.strokeStyle=c;ctx.lineWidth=5;ctx.stroke();ctx.fillStyle=c;ctx.font='bold 28px monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(icon,x+s/2,y+s/2+1);ctx.textAlign='start';ctx.textBaseline='alphabetic'};
-  flag(bx,by,'#fff6ca','B');if(!won)flag(xx,yy,'#ffad6c','H');
+  const marker=(x,y,dog)=>{
+   const cx=x+s/2,cy=y+s/2,scale=5,r=29;
+   ctx.fillStyle='#38232b';ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fill();
+   ctx.strokeStyle=dog?'#fff6ca':'#ffad6c';ctx.lineWidth=4;ctx.stroke();
+   const px=(color,x,y,w,h)=>block(color,cx+x*scale,cy+y*scale,w*scale,h*scale);
+   if(dog){
+    // Two floppy ears, a fluffy white fringe, and a dark little nose.
+    px('#dbc9be',-4,-2,8,5);px('#dbc9be',-4,-3,2,7);px('#dbc9be',2,-3,2,7);
+    px('#fff6e4',-3,-3,6,6);px('#fff6e4',-2,-4,4,1);px('#fff6e4',-2,3,4,1);
+    px('#38232b',-2,-1,1,1);px('#38232b',1,-1,1,1);px('#38232b',-1,1,2,1);
+   }else{
+    // Broad brim, tall ochre crown, and a dark hatband.
+    px('#d09156',-3,-3,6,5);px('#ffc279',-2,-4,4,2);px('#ab593a',-3,0,6,1);
+    px('#ffc279',-5,1,10,1);px('#d09156',-4,2,8,1);
+   }
+  };
+  marker(bx,by,true);if(!won)marker(xx,yy,false);
  }
  if(won&&!reduced){let dt=(performance.now()-wonAt)/1000;for(let i=0;i<20;i++){let x=dim/2+Math.sin(i*5)*dt*dim*.47,y=dim*.62-dt*(25+i*5)+Math.cos(i*7)*44;ctx.fillStyle=['#ffcf78','#ff8d84','#fff6ca'][i%3];ctx.font='18px monospace';ctx.fillText(i%2?'♥':'✦',x,y)}}
 }
