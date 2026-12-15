@@ -1,7 +1,7 @@
 (function(g){
 const dirs=[[0,-1],[1,0],[0,1],[-1,0]];
 function generate(n,random=Math.random){
- if(![15,21,31,51].includes(n))throw Error('Bad maze size');
+ if(![15,21,25,31,51].includes(n))throw Error('Bad maze size');
  const a=new Uint8Array(n*n).fill(1),start=n+1,stack=[start];a[start]=0;
  while(stack.length){let p=stack[stack.length-1],x=p%n,y=p/n|0;
  let opts=dirs.filter(([dx,dy])=>x+2*dx>0&&x+2*dx<n-1&&y+2*dy>0&&y+2*dy<n-1&&a[p+2*(dy*n+dx)]);

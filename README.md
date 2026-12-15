@@ -1,11 +1,11 @@
 # The Good, the Bad & the Fluffy
 One cowboy. One dog. Absolutely no sense of direction.
 
-Guide Hamish through a randomly generated Western maze to find Brucie.
+Guide Cowboy Haim through a randomly generated Western maze to find Brucie.
 Play with arrows, WASD, touchscreen swipes, or the direction pad (hold to repeat).
-The timer starts on your first successful move. Restart retries the same board;
-New maze creates a different board. Use Full map to orient yourself on larger trails.
-Personal bests (per difficulty) and mute preferences are stored on your device.
+There’s one hard 25×25 challenge. You have 90 seconds from your first successful move. Restart retries the same board;
+New maze creates a different board. On phones, the camera starts close to Cowboy Haim. Tap Full map to see the entire maze.
+Your fastest successful run and sound preference are stored on your device.
 
 ## Run locally
 Open `index.html`, or run `python3 -m http.server 8000`.
