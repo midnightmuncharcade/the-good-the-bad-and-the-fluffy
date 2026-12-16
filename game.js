@@ -8,8 +8,21 @@ let best=read('brucie-51-sprint-best',null), timedOut=false,mute=read('fluffy-mu
 const shout=document.createElement('span');
 shout.textContent='BRUCIEEE!';
 shout.hidden=true;
-shout.style.cssText='position:absolute;top:8px;right:8px;z-index:1;pointer-events:none;border:2px solid #38232b;border-radius:4px;padding:4px 7px;background:#fff1d1;color:#38232b;font:900 clamp(11px,3.5vw,18px) ui-monospace,monospace;box-shadow:2px 2px #38232b';
+shout.style.cssText='position:absolute;left:0;top:0;transform:translate(-50%,-100%);white-space:nowrap;z-index:1;pointer-events:none;border:2px solid #38232b;border-radius:4px;padding:4px 7px;background:#fff1d1;color:#38232b;font:900 clamp(11px,3.5vw,18px) ui-monospace,monospace;box-shadow:2px 2px #38232b';
+const shoutTail=document.createElement('i');
+shoutTail.setAttribute('aria-hidden','true');
+shoutTail.style.cssText='position:absolute;top:100%;transform:translateX(-50%);width:0;height:0;border:5px solid transparent;border-top-color:#38232b';
+shout.append(shoutTail);
 b.after(shout);
+function placeShout(x,y,s,dim){
+ if(shout.hidden)return;
+ const width=b.clientWidth, height=b.clientHeight;
+ const anchor=(x+s/2)*width/dim, half=shout.offsetWidth/2;
+ const center=Math.max(half+4,Math.min(width-half-4,anchor));
+ shout.style.left=center+'px';
+ shout.style.top=((y+s/2-(overview?30:12))*height/dim-6)+'px';
+ shoutTail.style.left=(half+anchor-center-2)+'px';
+}
 let shoutUntil=0;
 function updateShout(){shout.hidden=paused||won||timedOut||shoutUntil<=time()||remaining()===0}
 const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -53,6 +66,7 @@ function draw(){
   };
   marker(bx,by,true);if(!won)marker(xx,yy,false);
  }
+ placeShout(xx,yy,s,dim);
  if(won&&!reduced){let dt=(performance.now()-wonAt)/1000;for(let i=0;i<20;i++){let x=dim/2+Math.sin(i*5)*dt*dim*.47,y=dim*.62-dt*(25+i*5)+Math.cos(i*7)*44;ctx.fillStyle=['#ffcf78','#ff8d84','#fff6ca'][i%3];ctx.font='18px monospace';ctx.fillText(i%2?'♥':'✦',x,y)}}
 }
 $('new').onclick=()=>reset(true);$('restart').onclick=()=>reset(false);$('pause').onclick=pause;$('map').onclick=()=>{overview=!overview;state();draw()};$('mute').onclick=()=>{mute=!mute;save('fluffy-mute',mute);state();if(!mute)sound('on')};$('continue').onclick=()=>{if(won)reset(true);else if(timedOut)reset(false);else pause();b.focus()};
